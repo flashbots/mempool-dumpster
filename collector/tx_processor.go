@@ -66,8 +66,9 @@ type TxProcessor struct {
 	knownTxs     map[string]time.Time
 	knownTxsLock sync.RWMutex
 
-	txCnt      atomic.Uint64
-	srcMetrics SourceMetrics
+	txCnt         atomic.Uint64
+	hasReceivedTx atomic.Bool // true once the first transaction from any source has arrived
+	srcMetrics    SourceMetrics
 
 	checkNodeURI string
 	ethClient    *ethclient.Client
@@ -227,6 +228,11 @@ func (p *TxProcessor) Start() {
 	p.log.Info("TxProcessor started successfully")
 }
 
+// HasReceivedTx returns true once at least one transaction has been received from any source.
+func (p *TxProcessor) HasReceivedTx() bool {
+	return p.hasReceivedTx.Load()
+}
+
 func (p *TxProcessor) stopTransactionReceiverLoop() {
 	close(p.txC)
 	<-p.txCDone
@@ -247,6 +253,7 @@ func (p *TxProcessor) startTransactionReceiverLoop() {
 		if txIn.Tx == nil {
 			continue
 		}
+		p.hasReceivedTx.Store(true)
 		p.processTx(txIn, receipts)
 	}
 }
