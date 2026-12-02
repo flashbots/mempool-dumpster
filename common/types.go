@@ -57,4 +57,6 @@ var DefaultSourceComparisons = []SourceComp{
 	{SourceTagBloxroute, SourceTagChainbound},
 	{SourceTagBloxroute, SourceTagEden},
 	{SourceTagChainbound, SourceTagEden},
+	{SourceTagBlockRazor, SourceTagLocal},
+	{SourceTagBlockRazor, SourceTagBloxroute},
 }

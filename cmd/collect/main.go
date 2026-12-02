@@ -110,6 +110,12 @@ var cliFlags = []cli.Flag{
 		Usage:    "Chainbound API key (or api-key@url)",
 		Category: "Sources Configuration",
 	},
+	&cli.StringSliceFlag{
+		Name:     "blockrazor",
+		EnvVars:  []string{"BLOCKRAZOR_AUTH"},
+		Usage:    "BlockRazor Public Mempool API key (or api-key@host:port)",
+		Category: "Sources Configuration",
+	},
 
 	// Tx receivers
 	&cli.StringSliceFlag{
@@ -157,6 +163,7 @@ func runCollector(cCtx *cli.Context) error {
 		blxAuth                 = cCtx.StringSlice("blx")
 		edenAuth                = cCtx.StringSlice("eden")
 		chainboundAuth          = cCtx.StringSlice("chainbound")
+		blockrazorAuth          = cCtx.StringSlice("blockrazor")
 		receivers               = cCtx.StringSlice("tx-receivers")
 		receiversAllowedSources = cCtx.StringSlice("tx-receivers-allowed-sources")
 		apiListenAddr           = cCtx.String("api-listen-addr")
@@ -179,8 +186,8 @@ func runCollector(cCtx *cli.Context) error {
 		uid = shortuuid.New()[:6]
 	}
 
-	if len(nodeURIs) == 0 && len(blxAuth) == 0 && len(edenAuth) == 0 && len(chainboundAuth) == 0 {
-		log.Fatal("No nodes, bloxroute, or eden token set (use -nodes <url1>,<url2> / -blx-token <token> / -eden-token <token>)")
+	if len(nodeURIs) == 0 && len(blxAuth) == 0 && len(edenAuth) == 0 && len(chainboundAuth) == 0 && len(blockrazorAuth) == 0 {
+		log.Fatal("No sources set (use --node <url> / --blx <token> / --eden <token> / --chainbound <key> / --blockrazor <key>)")
 	}
 
 	if outDir == "" && clickhouseDSN == "" && redisEndpoint == "" {
@@ -207,6 +214,7 @@ func runCollector(cCtx *cli.Context) error {
 		BloxrouteAuth:           blxAuth,
 		EdenAuth:                edenAuth,
 		ChainboundAuth:          chainboundAuth,
+		BlockRazorAuth:          blockrazorAuth,
 		Receivers:               receivers,
 		AdditionalReceivers:     rpcReceivers,
 		ReceiversAllowedSources: receiversAllowedSources,

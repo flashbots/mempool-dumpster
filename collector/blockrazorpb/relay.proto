@@ -1,0 +1,86 @@
+// BlockRazor Ethereum relay API (Public Mempool / Block Stream / Broadcast Tx).
+//
+// Copied from the BlockRazor docs, only go_package was changed:
+// - https://docs.blockrazor.io/streams/public-mempool/ethereum/public-mempool
+// - https://docs.blockrazor.io/streams/block-stream/ethereum/newblocks
+//
+// The package name (relay.v1) is part of the gRPC method path and must not change.
+//
+// Regenerate with: make generate-blockrazor
+
+syntax = "proto3";
+
+package relay.v1;
+
+option go_package = "github.com/flashbots/mempool-dumpster/collector/blockrazorpb";
+
+service Relay {
+  rpc SendTx(SendTxRequest) returns (SendTxReply);
+  rpc NewTxs(NewTxsRequest) returns (stream NewTx);
+  rpc NewBlocks(NewBlocksRequest) returns (stream NewBlock);
+}
+
+message SendTxRequest {
+  bytes raw_tx = 1;
+}
+
+message SendTxReply {
+  string tx_hash = 1;
+}
+
+message NewTxsRequest {
+  bool include_raw_tx = 1;
+}
+
+message NewTx {
+  string tx_hash = 1;
+  bytes raw_tx = 2;
+  int64 first_seen_unix_ns = 3;
+  string source = 4;
+}
+
+message NewBlocksRequest {
+  bool parsed_txs = 1;
+}
+
+message NewBlock {
+  string hash = 1;
+  BlockHeader header = 2;
+  repeated BlockTransaction transactions = 3;
+  repeated Withdrawal withdrawals = 4;
+}
+
+message BlockHeader {
+  string parent_hash = 1;
+  string sha3_uncles = 2;
+  string miner = 3;
+  string state_root = 4;
+  string transactions_root = 5;
+  string receipts_root = 6;
+  string logs_bloom = 7;
+  string difficulty = 8;
+  string number = 9;
+  string gas_limit = 10;
+  string gas_used = 11;
+  string timestamp = 12;
+  string extra_data = 13;
+  string mix_hash = 14;
+  string nonce = 15;
+  string base_fee_per_gas = 16;
+  string withdrawals_root = 17;
+  string blob_gas_used = 18;
+  string excess_blob_gas = 19;
+  string parent_beacon_block_root = 20;
+}
+
+message BlockTransaction {
+  bytes raw_tx = 1;
+  bytes from = 2;
+}
+
+message Withdrawal {
+  string address = 1;
+  string amount = 2;
+  string index = 3;
+  string validator_index = 4;
+}
