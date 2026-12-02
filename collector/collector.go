@@ -28,6 +28,7 @@ type CollectorOpts struct {
 	BloxrouteAuth  []string
 	EdenAuth       []string
 	ChainboundAuth []string
+	BlockRazorAuth []string
 
 	Receivers               []string
 	AdditionalReceivers     []TxReceiver
@@ -114,6 +115,22 @@ func (c *Collector) Start() {
 			URL:    url,
 		})
 		go chainboundConn.Start()
+	}
+
+	// Connect to BlockRazor. An empty key (e.g. BLOCKRAZOR_AUTH="") disables the source.
+	for _, auth := range c.opts.BlockRazorAuth {
+		token, url := common.GetAuthTokenAndURL(auth)
+		if token == "" {
+			c.log.Infow("skipping blockrazor source with empty API key")
+			continue
+		}
+		blockrazorConn := NewBlockRazorNodeConnection(BlockRazorNodeOpts{
+			TxC:    c.processor.txC,
+			Log:    c.log,
+			APIKey: token,
+			URL:    url,
+		})
+		go blockrazorConn.Start()
 	}
 
 	// Mark the collector as ready. TODO: improve to only mark true when at least one connection is established.

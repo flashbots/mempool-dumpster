@@ -27,6 +27,13 @@ website: ## Build the website and upload to R2
 docker: ## Build the docker image
 	docker build --platform linux/amd64 --build-arg VERSION=${VERSION} . -t mempool-dumpster
 
+.PHONY: generate-blockrazor
+generate-blockrazor: ## Regenerate BlockRazor gRPC client code (needs protoc, protoc-gen-go, protoc-gen-go-grpc)
+	protoc --proto_path=collector/blockrazorpb \
+		--go_out=collector/blockrazorpb --go_opt=paths=source_relative \
+		--go-grpc_out=collector/blockrazorpb --go-grpc_opt=paths=source_relative \
+		relay.proto
+
 ##@ Development
 
 clean-build: ## Clean build files

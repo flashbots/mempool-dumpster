@@ -9,6 +9,7 @@ const (
 	SourceTagBloxroute  = "bloxroute"
 	SourceTagChainbound = "chainbound"
 	SourceTagEden       = "eden"
+	SourceTagBlockRazor = "blockrazor"
 	SourceTagAlchemy    = "alchemy"
 	SourceTagInfura     = "infura"
 

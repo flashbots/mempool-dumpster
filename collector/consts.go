@@ -25,6 +25,11 @@ var (
 	// Eden URL - https://docs.edennetwork.io/eden-rpc/speed-rpc
 	edenDefaultURL = common.GetEnv("EDEN_URI", "wss://speed-eu-west.edennetwork.io")
 
+	// BlockRazor Public Mempool relay (gRPC host:port). Default is Frankfurt.
+	// Tokyo: 63.254.162.18:50061, Virginia: 208.91.105.204:50061
+	// https://docs.blockrazor.io/streams/public-mempool/ethereum/public-mempool
+	blockrazorDefaultURL = common.GetEnv("BLOCKRAZOR_URI", "64.130.47.75:50061")
+
 	// Chainbound Fiber URL
 	chainboundDefaultURL = common.GetEnv("CHAINBOUND_URI", "beta.fiberapi.io:8080")
 

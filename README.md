@@ -26,6 +26,7 @@ Overview:
 3. [bloXroute](https://docs.bloxroute.com/streams/newtxs-and-pendingtxs) (Websockets and gRPC)
 4. [Chainbound Fiber](https://fiber.chainbound.io/docs/usage/getting-started/) (gRPC)
 5. [Eden](https://docs.edennetwork.io/eden-rpc/speed-rpc) (Websockets and gRPC)
+6. [BlockRazor Public Mempool](https://docs.blockrazor.io/streams/public-mempool/ethereum/public-mempool) (gRPC, `--blockrazor` / `BLOCKRAZOR_AUTH`)
 
 Note: Some sources send transactions that are already included on-chain, which are discarded (not added to archive or summary)
 
@@ -89,7 +90,7 @@ timestamp_ms,hash,chain_id,from,to,value,nonce,gas,gas_price,gas_tip_cap,gas_fee
 - **_What are exclusive transactions?_** ... a transaction that was seen from no other source (transaction only provided by a single source). These transactions might include recycled transactions (which were already seen long ago but not included, and resent by a transaction source).
 - **_What does "XOF" stand for?_** ... XOF stands for "exclusive orderflow" (i.e. exclusive transactions).
 - **_What is a-pool?_** ... A-Pool is a regular geth node with some optimized peering settings, subscribed to over the network.
-- **_gRPC vs Websockets?_** ... bloXroute and Chainbound are connected with gRPC, all other sources are connected with Websockets (note that gRPC has a lower latency than WebSockets).
+- **_gRPC vs Websockets?_** ... bloXroute, Chainbound and BlockRazor are connected with gRPC, all other sources are connected with Websockets (note that gRPC has a lower latency than WebSockets).
 
 ---
 
