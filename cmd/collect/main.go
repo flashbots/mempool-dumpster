@@ -136,6 +136,19 @@ var cliFlags = []cli.Flag{
 		Usage:    "file containing the hex-encoded private key for JSON-RPC receiver authentication",
 		Category: "Tx Receivers Configuration",
 	},
+	&cli.StringFlag{
+		Name:     "tx-redis-queue",
+		EnvVars:  []string{"TX_REDIS_QUEUE"},
+		Usage:    "Redis list (on --redis-endpoint) to push transactions to as JSON {tx, seenAt, source}, for mev-share-node",
+		Category: "Tx Receivers Configuration",
+	},
+	&cli.Int64Flag{
+		Name:     "tx-redis-queue-max-len",
+		EnvVars:  []string{"TX_REDIS_QUEUE_MAX_LEN"},
+		Value:    10_000,
+		Usage:    "most transactions kept in the Redis tx queue, the oldest are dropped first",
+		Category: "Tx Receivers Configuration",
+	},
 	&cli.StringSliceFlag{
 		Name:     "tx-receivers-allowed-sources",
 		EnvVars:  []string{"TX_RECEIVERS_ALLOWED_SOURCES"},
@@ -177,6 +190,14 @@ func runCollector(cCtx *cli.Context) error {
 	if err != nil {
 		return err
 	}
+	additionalReceivers := rpcReceivers
+	queueReceiver, err := collector.NewRedisQueueReceiver(redisEndpoint, cCtx.String("tx-redis-queue"), cCtx.Int64("tx-redis-queue-max-len"))
+	if err != nil {
+		return err
+	}
+	if queueReceiver != nil {
+		additionalReceivers = append(additionalReceivers, queueReceiver)
+	}
 
 	// Logger setup
 	log := common.GetLogger(debug, false)
@@ -216,7 +237,7 @@ func runCollector(cCtx *cli.Context) error {
 		ChainboundAuth:          chainboundAuth,
 		BlockRazorAuth:          blockrazorAuth,
 		Receivers:               receivers,
-		AdditionalReceivers:     rpcReceivers,
+		AdditionalReceivers:     additionalReceivers,
 		ReceiversAllowedSources: receiversAllowedSources,
 		APIListenAddr:           apiListenAddr,
 		MetricsListenAddr:       metricsListenAddr,
