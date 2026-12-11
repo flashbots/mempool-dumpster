@@ -61,6 +61,11 @@ func IncTxRPCReceiverOutcome(outcome string) {
 	metrics.GetOrCreateCounter(label).Inc()
 }
 
+func IncTxRedisQueueReceiverOutcome(outcome string) {
+	label := fmt.Sprintf(`mempool_dumpster_tx_redis_queue_receiver_pushes_total{outcome=%q}`, outcome)
+	metrics.GetOrCreateCounter(label).Inc()
+}
+
 func IncClickhouseError() {
 	clickhouseErrors.Inc()
 }
