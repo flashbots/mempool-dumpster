@@ -43,7 +43,7 @@ type Collector struct {
 	opts      *CollectorOpts
 	log       *zap.SugaredLogger
 	processor *TxProcessor
-	isReady   atomic.Bool
+	isStarted atomic.Bool // true between the end of Start and the beginning of Shutdown
 }
 
 func New(opts CollectorOpts) *Collector {
@@ -133,8 +133,25 @@ func (c *Collector) Start() {
 		go blockrazorConn.Start()
 	}
 
-	// Mark the collector as ready. TODO: improve to only mark true when at least one connection is established.
-	c.isReady.Store(true)
+	// Mark the collector as started. It only reports ready once the first transaction has arrived (see IsReady).
+	c.isStarted.Store(true)
+}
+
+// IsReady returns true once the collector is started and has received at least one transaction,
+// which means at least one source is connected and data is flowing.
+func (c *Collector) IsReady() bool {
+	// isStarted is only set after the processor is assigned, so it needs to be checked first.
+	return c.isStarted.Load() && c.processor.HasReceivedTx()
+}
+
+func (c *Collector) handleReadyz(w http.ResponseWriter, r *http.Request) {
+	if !c.IsReady() {
+		w.WriteHeader(http.StatusServiceUnavailable)
+		_, _ = w.Write([]byte("not ready"))
+		return
+	}
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write([]byte("ok"))
 }
 
 func (c *Collector) StartAPIServer() *api.Server {
@@ -163,15 +180,7 @@ func (c *Collector) StartMetricsServer() {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok"))
 	})
-	mux.HandleFunc("/readyz", func(w http.ResponseWriter, r *http.Request) {
-		if !c.isReady.Load() {
-			w.WriteHeader(http.StatusServiceUnavailable)
-			_, _ = w.Write([]byte("not ready"))
-			return
-		}
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("ok"))
-	})
+	mux.HandleFunc("/readyz", c.handleReadyz)
 
 	// Enable pprof if requested
 	if c.opts.EnablePprof {
@@ -194,7 +203,7 @@ func (c *Collector) StartMetricsServer() {
 
 // Shutdown stops the collector and flush all pending transactions
 func (c *Collector) Shutdown() {
-	c.isReady.Store(false)
+	c.isStarted.Store(false)
 	if c.processor != nil {
 		c.processor.Shutdown()
 	}
